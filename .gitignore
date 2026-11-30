@@ -1,0 +1,65 @@
+
+.env
+.env.*
+*.local
+
+### List of commands
+personal.txt 
+
+.claude/settings.local.json
+.github
+
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+### Editors and IDEs ###
+.vscode/
+.idea/
+*.iws
+*.iml
+*.ipr
+*.swp
+*~
+
+# Spring Tool Suite
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+*.log
+logs/
+npm-debug.log*
+
+### Frontend (web/)
+node_modules/
+web/dist/
+.vite/
+*.tsbuildinfo
+coverage/
+
+### Backend (api/)
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+.mvn/wrapper/maven-wrapper.jar
+HELP.md
+
+# Local SQLite dev database
+*.db
+*.db-journal
+*.sqlite

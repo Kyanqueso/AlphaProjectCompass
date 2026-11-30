@@ -1,0 +1,23 @@
+# Local development: SQLite file (api/dev.db)
+spring:
+  # Reads NEON_AUTH_URL etc. from the repo root's .env (run from api/ or the root)
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:sqlite:dev.db
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1      # SQLite allows one writer at a time
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update          # dev only: Hibernate creates tables from your entities
+    show-sql: true
+
+# Dev sign-in without Neon: X-Dev-User picks the user, falling back to this one
+app:
+  dev-user:
+    id: dev-admin
+    email: admin@dev.local

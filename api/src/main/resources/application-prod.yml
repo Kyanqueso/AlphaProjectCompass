@@ -1,0 +1,19 @@
+# Prod: Neon through its pooled connection, e.g. jdbc:postgresql://<host>-pooler.<region>.aws.neon.tech/neondb?sslmode=require&prepareThreshold=0
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 2      # Lambda: many instances, keep each pool tiny
+  flyway:
+    enabled: true               # creates and updates tables from db/migration
+  jpa:
+    hibernate:
+      ddl-auto: validate        # NEVER update/create against production
+
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
