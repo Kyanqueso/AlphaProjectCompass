@@ -12,6 +12,11 @@ spring:
     hibernate:
       ddl-auto: validate        # NEVER update/create against production
 
+management:
+  health:
+    diskspace:
+      enabled: false            # Lambda's /var/task is read-only and reports 0 bytes free
+
 springdoc:
   swagger-ui:
     enabled: false
