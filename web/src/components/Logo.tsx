@@ -14,9 +14,10 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 
 export function Logo({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
+    <span className={cn('inline-flex min-w-0 items-center gap-2.5', className)}>
       <LogoMark size={size} />
-      <span className="font-display text-lg font-bold tracking-tight text-ink">AlphaProjectCompass</span>
+      {/* smaller on phones, and cut off with … rather than push the page sideways */}
+      <span className="truncate font-display text-base font-bold tracking-tight text-ink sm:text-lg">AlphaProjectCompass</span>
     </span>
   );
 }

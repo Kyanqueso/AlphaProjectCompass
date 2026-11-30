@@ -51,7 +51,7 @@ export function AppLayout() {
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-screen-2xl items-center gap-4 px-4 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-screen-2xl items-center gap-3 px-4 lg:gap-4 lg:px-8">
           <Logo />
 
           <nav aria-label="Main" className="ml-8 hidden h-16 items-stretch gap-8 lg:flex">
@@ -77,7 +77,7 @@ export function AppLayout() {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:gap-4">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-4">
             <BellDropdown />
             <span className="hidden h-8 w-px bg-slate-200 lg:block" aria-hidden />
             <button
