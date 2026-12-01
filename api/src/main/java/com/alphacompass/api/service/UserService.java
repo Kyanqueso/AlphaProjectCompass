@@ -70,8 +70,11 @@ public class UserService {
     // Soft delete: keeps the row for history but hides and disables the user
     @Transactional
     public void remove(String id) {
-        currentUser.requireAdmin();
+        User admin = currentUser.requireAdmin();
         User user = findActiveOrThrow(id);
+        if (user.getId().equals(admin.getId())) {
+            throw new ConflictException("You can't remove yourself");
+        }
         if (user.getRole() == User.Role.admin) {
             requireAnotherAdmin();
         }

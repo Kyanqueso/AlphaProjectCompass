@@ -946,8 +946,9 @@ route('GET', '/users', (ctx) =>
 route('GET', '/users/:id', (ctx) => toUser(findActiveUser(strParam(ctx, 'id'))));
 
 route('DELETE', '/users/:id', (ctx) => {
-  requireAdmin(ctx);
+  const admin = requireAdmin(ctx);
   const user = findActiveUser(strParam(ctx, 'id'));
+  if (user.id === admin.id) throw conflict("You can't remove yourself");
   if (user.role === 'admin') requireAnotherAdmin();
   user.removedAt = nowLocal();
   return undefined;

@@ -25,6 +25,8 @@ interface NeonClient {
     acceptInvitation(body: { invitationId: string }): NeonResult;
     create(body: { name: string; slug: string }): NeonResult<{ id: string }>;
     inviteMember(body: { email: string; role: 'admin' | 'member'; organizationId?: string; resend?: boolean }): NeonResult;
+    listInvitations(params: { query: { organizationId: string } }): NeonResult<Array<{ id: string; email: string; status: string }>>;
+    cancelInvitation(body: { invitationId: string }): NeonResult;
   };
 }
 
@@ -250,6 +252,21 @@ export async function sendInviteEmail(email: string, role: Role, resend = false)
     () => neon.organization.inviteMember({ email: email.trim(), role: role === 'admin' ? 'admin' : 'member', organizationId, resend }),
     "Couldn't send the invite email.",
   );
+}
+
+/** Cancels Neon's pending invite emails for this address so their links stop working (best effort) */
+export async function cancelInviteEmail(email: string): Promise<void> {
+  if (!neon) return;
+  const { data: orgs } = await neon.organization.list();
+  const organizationId = orgs?.[0]?.id;
+  if (!organizationId) return;
+  const { data: invitations } = await neon.organization.listInvitations({ query: { organizationId } });
+  const target = email.trim().toLowerCase();
+  for (const invitation of invitations ?? []) {
+    if (invitation.status === 'pending' && invitation.email.toLowerCase() === target) {
+      await neon.organization.cancelInvitation({ invitationId: invitation.id }).catch(() => undefined);
+    }
+  }
 }
 
 /** Accepts a Neon invitation from its email link (best effort: the backend decides access) */

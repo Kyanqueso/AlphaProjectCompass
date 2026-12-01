@@ -18,7 +18,7 @@ import { Avatar, Card, Skeleton } from '@/components/Misc';
 import { Badge, StatusBadge } from '@/components/StatusBadge';
 import { Tooltip } from '@/components/Tooltip';
 import { useCurrentUser, useIsAdmin } from '@/features/auth/session';
-import { sendInviteEmail } from '@/lib/auth';
+import { cancelInviteEmail, sendInviteEmail } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/dates';
 import { labelOf, ROLE, type Role } from '@/lib/enums';
@@ -26,6 +26,7 @@ import { showToast } from '@/lib/toast';
 
 const ALL_USERS = { size: 200, sort: 'fullName' };
 const LAST_ADMIN = 'There must always be at least one admin.';
+const NOT_YOURSELF = "You can't remove yourself.";
 
 export function UsersSection() {
   const isAdmin = useIsAdmin();
@@ -33,6 +34,7 @@ export function UsersSection() {
   const qc = useQueryClient();
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<User | null>(null);
+  const [deletingInvite, setDeletingInvite] = useState<Invite | null>(null);
 
   const users = useQuery({ queryKey: userKeys.list(ALL_USERS), queryFn: () => usersApi.list(ALL_USERS) });
   const invites = useQuery({ queryKey: inviteKeys.open(), queryFn: invitesApi.listOpen, enabled: isAdmin, throwOnError: false });
@@ -102,8 +104,8 @@ export function UsersSection() {
                     pending={changeRole.isPending && changeRole.variables?.user.id === u.id}
                     onChange={(role) => changeRole.mutate({ user: u, role })}
                   />
-                  {isLastAdmin(u) ? (
-                    <Tooltip content={LAST_ADMIN} focusable>
+                  {u.id === me.id || isLastAdmin(u) ? (
+                    <Tooltip content={u.id === me.id ? NOT_YOURSELF : LAST_ADMIN} focusable>
                       <IconButton icon={faTrash} label={`Remove ${u.fullName}`} variant="danger-ghost" size="sm" disabled />
                     </Tooltip>
                   ) : (
@@ -122,29 +124,39 @@ export function UsersSection() {
             return (
               <li key={`invite-${invite.id}`} className="flex flex-wrap items-center gap-3 bg-slate-50/60 px-4 py-3 lg:px-5">
                 <Avatar name={invite.fullName} />
-                <div className="min-w-0 flex-1">
+                {/* keeps the name readable; on phones the buttons wrap onto their own line */}
+                <div className="min-w-40 flex-1">
                   <p className="truncate text-sm font-medium text-slate-900">{invite.fullName}</p>
                   <p className="truncate text-sm text-slate-600">
                     {invite.email} · {labelOf(ROLE, invite.role)}
                   </p>
                 </div>
-                {expired ? (
-                  <div className="flex items-center gap-2">
-                    <Badge tone="warning">Invite expired</Badge>
-                    <Button
-                      size="sm"
-                      loading={inviteAgain.isPending && inviteAgain.variables?.id === invite.id}
-                      onClick={() => inviteAgain.mutate(invite)}
-                    >
-                      Invite again
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="text-right">
-                    <Badge tone="info">Invited · Pending</Badge>
-                    <p className="mt-0.5 text-xs text-slate-500">Expires {formatDate(invite.expiresAt)}</p>
-                  </div>
-                )}
+                <div className="ml-auto flex items-center gap-2">
+                  {expired ? (
+                    <>
+                      <Badge tone="warning">Invite expired</Badge>
+                      <Button
+                        size="sm"
+                        loading={inviteAgain.isPending && inviteAgain.variables?.id === invite.id}
+                        onClick={() => inviteAgain.mutate(invite)}
+                      >
+                        Invite again
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="text-right">
+                      <Badge tone="info">Invited · Pending</Badge>
+                      <p className="mt-0.5 text-xs text-slate-500">Expires {formatDate(invite.expiresAt)}</p>
+                    </div>
+                  )}
+                  <IconButton
+                    icon={faTrash}
+                    label={`Delete invite for ${invite.email}`}
+                    variant="danger-ghost"
+                    size="sm"
+                    onClick={() => setDeletingInvite(invite)}
+                  />
+                </div>
               </li>
             );
           })}
@@ -164,6 +176,21 @@ export function UsersSection() {
           await usersApi.remove(removing.id);
           void qc.invalidateQueries({ queryKey: userKeys.all });
           showToast({ message: `${removing.fullName} was removed` });
+        }}
+      />
+      <ConfirmDialog
+        open={deletingInvite !== null}
+        onClose={() => setDeletingInvite(null)}
+        title={`Delete the invite for ${deletingInvite?.email ?? ''}?`}
+        description="The link in their email stops working. You can invite them again later."
+        confirmLabel="Delete invite"
+        tone="danger"
+        onConfirm={async () => {
+          if (!deletingInvite) return;
+          await invitesApi.revoke(deletingInvite.id);
+          await cancelInviteEmail(deletingInvite.email).catch(() => undefined);
+          void qc.invalidateQueries({ queryKey: inviteKeys.all });
+          showToast({ message: `Invite for ${deletingInvite.email} deleted` });
         }}
       />
     </Card>
