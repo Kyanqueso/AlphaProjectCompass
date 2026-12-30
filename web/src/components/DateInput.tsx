@@ -7,7 +7,7 @@ import { formatDate, ISO_DATE, parseDisplayDate } from '@/lib/dates';
 
 import { controlClass } from './Form';
 
-/** Date field in DD MMM YYYY with a calendar button; value is YYYY-MM-DD */
+/** Date field in DD MMM YYYY; value is YYYY-MM-DD. Mouse: type or use the button. Touch: tap anywhere for the calendar. */
 export function DateInput({
   id,
   value,
@@ -83,15 +83,22 @@ export function DateInput({
       >
         <FontAwesomeIcon icon={faCalendar} aria-hidden />
       </button>
-      {/* The browser's calendar, opened by the button above; never shown or focused itself */}
+      {/* The browser's calendar. On touch it covers the field, because iOS only opens it from a real tap */}
       <input
         ref={picker}
         type="date"
         tabIndex={-1}
-        aria-hidden
+        aria-label="Pick a date"
+        disabled={disabled}
         value={ISO_DATE.test(value) ? value : ''}
         onChange={(e) => onChange(e.target.value)}
-        className="pointer-events-none absolute right-2 bottom-0 size-px opacity-0"
+        onBlur={onBlur}
+        className={cn(
+          'pointer-events-none absolute right-2 bottom-0 size-px opacity-0',
+          'pointer-coarse:pointer-events-auto pointer-coarse:inset-0 pointer-coarse:size-full pointer-coarse:appearance-none pointer-coarse:text-base',
+          // Chromium opens the calendar only from this icon, so it fills the field too
+          '[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full',
+        )}
       />
     </div>
   );
