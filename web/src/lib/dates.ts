@@ -1,6 +1,13 @@
-import { differenceInCalendarDays, format, formatDistanceToNowStrict, isValid, parse as parseWith, parseISO } from 'date-fns';
+import { differenceInCalendarDays, format, formatDistanceStrict, isValid, parse as parseWith, parseISO } from 'date-fns';
 
-/** Backend dates have no timezone, so they're read as local time */
+const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+/** The current Manila time (UTC+8, no daylight saving), whatever the device's timezone is */
+export function manilaNow(): Date {
+  return parseISO(new Date(Date.now() + MANILA_OFFSET_MS).toISOString().slice(0, -1));
+}
+
+/** Backend dates are Manila time without a timezone; compare them with manilaNow(), not new Date() */
 function parse(value: string | null | undefined): Date | null {
   if (!value) return null;
   const date = parseISO(value);
@@ -22,7 +29,7 @@ export function formatShortDate(value: string | null | undefined, fallback = 'â€
 /** Relative time, only for notifications and activity: "2 days ago". */
 export function formatRelative(value: string | null | undefined, fallback = 'â€”'): string {
   const date = parse(value);
-  return date ? `${formatDistanceToNowStrict(date)} ago` : fallback;
+  return date ? `${formatDistanceStrict(date, manilaNow())} ago` : fallback;
 }
 
 /** A Date as the backend's LocalDate format ("2026-11-05"), for request bodies. */

@@ -18,7 +18,7 @@ None. Every route the UI calls exists under `/api/v1`.
 
 ## Fixed since setup
 
-- `POST /projects` now accepts Service report, COC/COW, Work updates and Status to client.
+- `POST /projects` now accepts Service report, COC/COW and Work updates. Status to client starts empty and is set by submissions and billing.
 - The bell shows every notification; email settings only control email.
 - `PATCH /projects/{id}` can empty fields (`"clear": ["completionDate", …]`), which the form needs (rule 2).
 - Notification text uses labels and DD MMM YYYY dates.

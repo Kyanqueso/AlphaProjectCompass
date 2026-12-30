@@ -1,5 +1,8 @@
 package com.alphacompass.api;
 
+import java.time.ZoneId;
+import java.util.TimeZone;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.web.config.EnableSpringDataWebSupport;
@@ -10,6 +13,8 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
 public class ApiApplication {
 
 	public static void main(String[] args) {
+		// Lambda runs in UTC; every date and time in the app is Manila time (UTC+8)
+		TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of("Asia/Manila")));
 		SpringApplication.run(ApiApplication.class, args);
 	}
 

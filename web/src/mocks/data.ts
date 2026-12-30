@@ -9,7 +9,7 @@ import type { PurchaseOrder } from '@/api/purchaseOrders';
 import type { Quotation } from '@/api/quotations';
 import type { SubmissionRound } from '@/api/submissions';
 import type { User } from '@/api/users';
-import { formatDate } from '@/lib/dates';
+import { formatDate, manilaNow } from '@/lib/dates';
 
 // ---------- Row types (what the "tables" hold) ----------
 
@@ -39,21 +39,21 @@ export interface MockDb {
   settings: SettingsRow[];
 }
 
-// ---------- Date helpers (local time, no timezone, like Java LocalDate / LocalDateTime) ----------
+// ---------- Date helpers (Manila time, no timezone, like Java LocalDate / LocalDateTime) ----------
 
 /** "YYYY-MM-DD", offset in days from today */
 export function day(offset: number): string {
-  return format(addDays(new Date(), offset), 'yyyy-MM-dd');
+  return format(addDays(manilaNow(), offset), 'yyyy-MM-dd');
 }
 
 /** "YYYY-MM-DDTHH:mm:ss", offset in days from today */
 export function at(offset: number, hours = 9, minutes = 0): string {
-  return format(set(addDays(new Date(), offset), { hours, minutes, seconds: 0, milliseconds: 0 }), "yyyy-MM-dd'T'HH:mm:ss");
+  return format(set(addDays(manilaNow(), offset), { hours, minutes, seconds: 0, milliseconds: 0 }), "yyyy-MM-dd'T'HH:mm:ss");
 }
 
 /** Now (or N days from now) as "YYYY-MM-DDTHH:mm:ss.SSS" */
 export function nowLocal(offsetDays = 0): string {
-  return format(addDays(new Date(), offsetDays), "yyyy-MM-dd'T'HH:mm:ss.SSS");
+  return format(addDays(manilaNow(), offsetDays), "yyyy-MM-dd'T'HH:mm:ss.SSS");
 }
 
 export function defaultSettings(userId: string): SettingsRow {

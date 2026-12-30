@@ -20,7 +20,7 @@ import { Tooltip } from '@/components/Tooltip';
 import { useCurrentUser, useIsAdmin } from '@/features/auth/session';
 import { cancelInviteEmail, sendInviteEmail } from '@/lib/auth';
 import { cn } from '@/lib/cn';
-import { formatDate } from '@/lib/dates';
+import { formatDate, manilaNow } from '@/lib/dates';
 import { labelOf, ROLE, type Role } from '@/lib/enums';
 import { showToast } from '@/lib/toast';
 
@@ -64,8 +64,8 @@ export function UsersSection() {
     onError: (e) => showToast({ message: errorMessage(e), tone: 'error' }),
   });
 
-  // The backend's timestamps are local time without a zone, so compare in local time too
-  const now = format(new Date(), "yyyy-MM-dd'T'HH:mm:ss");
+  // The backend's timestamps are Manila time without a zone
+  const now = format(manilaNow(), "yyyy-MM-dd'T'HH:mm:ss");
 
   return (
     <Card

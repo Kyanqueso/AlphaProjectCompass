@@ -26,7 +26,7 @@ import { Drawer, DrawerSection, DrawerTitle } from '@/components/Drawer';
 import { Field, Input, Select, Textarea } from '@/components/Form';
 import { Skeleton } from '@/components/Misc';
 import { Chip, StatusBadge } from '@/components/StatusBadge';
-import { formatDate, ISO_DATE, toIsoDate } from '@/lib/dates';
+import { formatDate, ISO_DATE, manilaNow, toIsoDate } from '@/lib/dates';
 import {
   CATEGORY,
   COC_COW,
@@ -106,7 +106,7 @@ function toFormValues(p?: Project): FormValues {
       poNo: '',
       category: '',
       description: '',
-      poDate: toIsoDate(new Date()),
+      poDate: toIsoDate(manilaNow()),
       workStatus: '',
       startDate: '',
       completionDate: '',

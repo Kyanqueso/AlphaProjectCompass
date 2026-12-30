@@ -8,6 +8,7 @@ import type { Activity, Project, ProjectCounts, ProjectReference } from '@/api/p
 import type { PurchaseOrder } from '@/api/purchaseOrders';
 import type { SubmissionRound } from '@/api/submissions';
 import type { User } from '@/api/users';
+import { manilaNow } from '@/lib/dates';
 import {
   BILLING_STATUS,
   CATEGORY,
@@ -104,6 +105,9 @@ const TITLES: Record<number, string> = {
   409: 'Conflict',
 };
 
+/** Paths that work without a profile (WebConfig.java) */
+const WITHOUT_PROFILE = /^\/(users\/me$|invites\/token\/|jobs\/)/;
+
 export async function handleMockRequest(req: MockRequest): Promise<unknown> {
   await new Promise((resolve) => setTimeout(resolve, devLatency ?? LATENCY_MS));
 
@@ -118,8 +122,10 @@ export async function handleMockRequest(req: MockRequest): Promise<unknown> {
     });
     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Body;
 
+    const ctx: Ctx = { params, query: req.query, body, devUserId: req.devUserId };
     try {
-      return r.handler({ params, query: req.query, body, devUserId: req.devUserId });
+      if (!WITHOUT_PROFILE.test(req.path)) me(ctx);
+      return r.handler(ctx);
     } catch (error) {
       if (error instanceof HttpFail) {
         throw new ApiError(error.status, req.path, {
@@ -392,7 +398,7 @@ function readTab(query: URLSearchParams): ProjectTab {
 }
 
 function nextProjectCode(): string {
-  const prefix = `PRJ-${new Date().getFullYear()}-`;
+  const prefix = `PRJ-${manilaNow().getFullYear()}-`;
   const last = db.projects
     .map((p) => p.projectCode)
     .filter((code) => code.startsWith(prefix))
@@ -1132,7 +1138,7 @@ route('GET', '/dashboard', (): Dashboard => {
       projectCode: p.projectCode,
       description: p.description,
       lastStatusUpdate: p.statusUpdatedAt,
-      daysSinceUpdate: Math.floor((Date.now() - new Date(p.statusUpdatedAt).getTime()) / 86_400_000),
+      daysSinceUpdate: Math.floor((manilaNow().getTime() - new Date(p.statusUpdatedAt).getTime()) / 86_400_000),
     }));
 
   return {
