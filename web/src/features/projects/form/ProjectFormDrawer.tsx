@@ -17,6 +17,7 @@ import {
 } from '@/api/projects';
 import { purchaseOrderKeys, purchaseOrdersApi } from '@/api/purchaseOrders';
 import { quotationKeys, quotationsApi } from '@/api/quotations';
+import { AmountInput } from '@/components/AmountInput';
 import { Button } from '@/components/Button';
 import { Callout } from '@/components/Callout';
 import { Combobox } from '@/components/Combobox';
@@ -26,6 +27,7 @@ import { Drawer, DrawerSection, DrawerTitle } from '@/components/Drawer';
 import { Field, Input, Select, Textarea } from '@/components/Form';
 import { Skeleton } from '@/components/Misc';
 import { Chip, StatusBadge } from '@/components/StatusBadge';
+import { AMOUNT_TYPING } from '@/lib/amount';
 import { formatDate, ISO_DATE, manilaNow, toIsoDate } from '@/lib/dates';
 import {
   CATEGORY,
@@ -65,6 +67,7 @@ const schema = z
     category: z.string().min(1, 'Choose a category'),
     description: z.string(),
     poDate: dateField,
+    contractAmount: z.string().refine((v) => v === '' || (AMOUNT_TYPING.test(v) && v !== '.'), 'Use an amount like 1,250.50.'),
     workStatus: z.string(),
     startDate: dateField,
     completionDate: dateField,
@@ -90,6 +93,7 @@ const LABELS: Record<keyof FormValues, string> = {
   category: 'Category',
   description: 'PO/WO description',
   poDate: 'PO/WO date created',
+  contractAmount: 'Contract amount',
   workStatus: 'Work status',
   startDate: 'Start date',
   completionDate: 'Completion date',
@@ -107,6 +111,7 @@ function toFormValues(p?: Project): FormValues {
       category: '',
       description: '',
       poDate: toIsoDate(manilaNow()),
+      contractAmount: '',
       workStatus: '',
       startDate: '',
       completionDate: '',
@@ -121,6 +126,7 @@ function toFormValues(p?: Project): FormValues {
     category: p.category,
     description: p.description ?? '',
     poDate: p.poDate ?? '',
+    contractAmount: p.contractAmount?.toFixed(2) ?? '',
     workStatus: p.workStatus ?? '',
     startDate: p.startDate ?? '',
     completionDate: p.completionDate ?? '',
@@ -131,6 +137,7 @@ function toFormValues(p?: Project): FormValues {
 }
 
 const orNull = <T extends string>(value: string): T | null => (value.trim() === '' ? null : (value.trim() as T));
+const toAmount = (value: string): number | null => (value === '' ? null : Number(value));
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** A field-level error found while saving (e.g. a PO number used under another quotation) */
@@ -182,6 +189,7 @@ function toCreateRequest(v: FormValues, refs: { quotationId: number; poId: numbe
     category: v.category as Category,
     description: orNull(v.description),
     poDate: orNull(v.poDate),
+    contractAmount: toAmount(v.contractAmount),
     workStatus: orNull<WorkStatus>(v.workStatus),
     startDate: orNull(v.startDate),
     completionDate: orNull(v.completionDate),
@@ -201,6 +209,7 @@ function toPatchRequest(project: Project, v: FormValues, refs: { quotationId: nu
     ['category', v.category, project.category],
     ['description', orNull(v.description), project.description],
     ['poDate', orNull(v.poDate), project.poDate],
+    ['contractAmount', toAmount(v.contractAmount), project.contractAmount],
     ['workStatus', orNull(v.workStatus), project.workStatus],
     ['startDate', orNull(v.startDate), project.startDate],
     ['completionDate', orNull(v.completionDate), project.completionDate],
@@ -540,6 +549,16 @@ function ProjectForm({ project, onClose }: { project: Project | undefined; onClo
                 control={control}
                 name="poDate"
                 render={({ field }) => <DateInput id="poDate" value={field.value} onChange={field.onChange} onBlur={field.onBlur} invalid={!!errors.poDate} />}
+              />
+            </Field>
+
+            <Field label="Contract amount" htmlFor="contractAmount" optional error={errors.contractAmount?.message}>
+              <Controller
+                control={control}
+                name="contractAmount"
+                render={({ field }) => (
+                  <AmountInput id="contractAmount" value={field.value} onChange={field.onChange} onBlur={field.onBlur} invalid={!!errors.contractAmount} />
+                )}
               />
             </Field>
           </div>

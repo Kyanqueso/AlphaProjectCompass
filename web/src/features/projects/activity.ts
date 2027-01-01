@@ -1,4 +1,5 @@
 import type { Activity } from '@/api/projects';
+import { formatAmount } from '@/lib/amount';
 import { formatDate } from '@/lib/dates';
 import {
   BILLING_STATUS,
@@ -14,12 +15,13 @@ import {
 } from '@/lib/enums';
 
 /** Turns an activity row into readable text */
-const FIELDS: Record<string, { label: string; options?: readonly Option[]; date?: boolean }> = {
+const FIELDS: Record<string, { label: string; options?: readonly Option[]; date?: boolean; amount?: boolean }> = {
   category: { label: 'Category', options: CATEGORY },
   description: { label: 'PO/WO description' },
   quotation: { label: 'Quotation #' },
   po: { label: 'PO/WO #' },
   po_date: { label: 'PO/WO date created', date: true },
+  contract_amount: { label: 'Contract amount', amount: true },
   work_status: { label: 'Work status', options: WORK_STATUS },
   start_date: { label: 'Start date', date: true },
   completion_date: { label: 'Completion date', date: true },
@@ -40,10 +42,11 @@ export interface ActivityText {
   change?: { from: string; to: string };
 }
 
-function display(value: string | null, field: { options?: readonly Option[]; date?: boolean }): string {
+function display(value: string | null, field: { options?: readonly Option[]; date?: boolean; amount?: boolean }): string {
   if (value === null || value === '') return 'empty';
   if (field.options) return labelOf(field.options, value, value);
   if (field.date) return formatDate(value, value);
+  if (field.amount) return formatAmount(Number(value), value);
   return value;
 }
 

@@ -24,17 +24,7 @@ import com.alphacompass.api.entity.User;
 import com.alphacompass.api.repository.InviteRepository;
 import com.alphacompass.api.service.UserService;
 
-// Same security as prod (no dev user), on an in-memory database
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:sqlite::memory:",
-        "spring.datasource.driver-class-name=org.sqlite.JDBC",
-        "spring.datasource.hikari.maximum-pool-size=1",
-        "spring.jpa.database-platform=org.hibernate.community.dialect.SQLiteDialect",
-        "spring.jpa.hibernate.ddl-auto=create",
-        "spring.flyway.enabled=false",
-        "app.auth.neon-url=https://neon.test.invalid/neondb/auth",
-        "app.job-secret=test-secret"
-})
+@SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @Transactional

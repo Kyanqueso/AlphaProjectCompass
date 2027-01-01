@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/Misc';
 import { Stepper } from '@/components/Stepper';
 import { Badge, Chip, StatusBadge } from '@/components/StatusBadge';
 import { useIsAdmin } from '@/features/auth/session';
+import { formatAmount } from '@/lib/amount';
 import { daysBetween, formatDate } from '@/lib/dates';
 import { CATEGORY, COC_COW, labelOf, SERVICE_REPORT, STATUS_TO_CLIENT, WORK_STATUS, WORK_UPDATE } from '@/lib/enums';
 
@@ -201,6 +202,7 @@ function Details({ project: p, onClose }: { project: Project; onClose: () => voi
             {p.description || '—'}
           </InfoItem>
           <InfoItem label="PO/WO date created">{formatDate(p.poDate)}</InfoItem>
+          <InfoItem label="Contract amount">{formatAmount(p.contractAmount)}</InfoItem>
           <InfoItem label="Shared references">
             <SharedReferences project={p} />
           </InfoItem>

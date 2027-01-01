@@ -24,6 +24,7 @@ public final class ProjectMapper {
             p.getCategory(),
             p.getDescription(),
             p.getPoDate(),
+            p.getContractAmount(),
             p.getWorkStatus(),
             p.getStartDate(),
             p.getCompletionDate(),

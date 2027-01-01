@@ -1,5 +1,6 @@
 package com.alphacompass.api.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
@@ -120,6 +121,7 @@ public class ProjectService {
         p.setCategory(req.category());
         p.setDescription(req.description());
         p.setPoDate(req.poDate());
+        p.setContractAmount(twoDecimals(req.contractAmount()));
         p.setWorkStatus(req.workStatus());
         p.setStartDate(req.startDate());
         p.setCompletionDate(req.completionDate());
@@ -152,6 +154,8 @@ public class ProjectService {
         change(p, admin, log, "category", p.getCategory(), req.category(), p::setCategory);
         change(p, admin, log, "description", p.getDescription(), req.description(), p::setDescription);
         change(p, admin, log, "po_date", p.getPoDate(), req.poDate(), p::setPoDate);
+        change(p, admin, log, "contract_amount", twoDecimals(p.getContractAmount()), twoDecimals(req.contractAmount()),
+                p::setContractAmount);
         change(p, admin, log, "start_date", p.getStartDate(), req.startDate(), p::setStartDate);
         change(p, admin, log, "completion_date", p.getCompletionDate(), req.completionDate(), p::setCompletionDate);
 
@@ -302,12 +306,18 @@ public class ProjectService {
         return true;
     }
 
+    // 1500 and 1500.00 aren't equal as BigDecimals, so amounts always get two decimals
+    private static BigDecimal twoDecimals(BigDecimal amount) {
+        return amount == null ? null : amount.setScale(2);
+    }
+
     // Empties a field and logs it; returns true for status fields
     private boolean clearField(Project p, User actor, List<Activity> log, ClearableField field) {
         Object oldValue = switch (field) {
             case poId -> p.getPurchaseOrder() == null ? null : p.getPurchaseOrder().getPoNo();
             case description -> p.getDescription();
             case poDate -> p.getPoDate();
+            case contractAmount -> twoDecimals(p.getContractAmount());
             case workStatus -> p.getWorkStatus();
             case startDate -> p.getStartDate();
             case completionDate -> p.getCompletionDate();
@@ -323,6 +333,7 @@ public class ProjectService {
             case poId -> "po";
             case description -> "description";
             case poDate -> "po_date";
+            case contractAmount -> "contract_amount";
             case workStatus -> "work_status";
             case startDate -> "start_date";
             case completionDate -> "completion_date";
@@ -336,6 +347,7 @@ public class ProjectService {
             case poId -> p.setPurchaseOrder(null);
             case description -> p.setDescription(null);
             case poDate -> p.setPoDate(null);
+            case contractAmount -> p.setContractAmount(null);
             case workStatus -> p.setWorkStatus(null);
             case startDate -> p.setStartDate(null);
             case completionDate -> p.setCompletionDate(null);

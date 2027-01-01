@@ -442,6 +442,7 @@ route('POST', '/projects', (ctx) => {
     category: ctx.body.category as ProjectRow['category'],
     description: optional(ctx.body.description),
     poDate: optional(ctx.body.poDate),
+    contractAmount: optional(ctx.body.contractAmount),
     workStatus: optional(ctx.body.workStatus),
     startDate: optional(ctx.body.startDate),
     completionDate: optional(ctx.body.completionDate),
@@ -466,6 +467,7 @@ const CLEARABLE: Record<string, { logName: string; status: boolean }> = {
   poId: { logName: 'po', status: false },
   description: { logName: 'description', status: false },
   poDate: { logName: 'po_date', status: false },
+  contractAmount: { logName: 'contract_amount', status: false },
   workStatus: { logName: 'work_status', status: true },
   startDate: { logName: 'start_date', status: false },
   completionDate: { logName: 'completion_date', status: false },
@@ -498,6 +500,7 @@ route('PATCH', '/projects/:id', (ctx) => {
   change('category', 'category');
   change('description', 'description');
   change('poDate', 'po_date');
+  change('contractAmount', 'contract_amount');
   change('startDate', 'start_date');
   change('completionDate', 'completion_date');
   const workUpdated = change('workUpdate', 'work_update');

@@ -1,5 +1,6 @@
 package com.alphacompass.api.dto.project;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -16,6 +17,7 @@ public record ProjectResponse(
         Project.Category category,
         String description,
         LocalDate poDate,
+        BigDecimal contractAmount,
         Project.WorkStatus workStatus,
         LocalDate startDate,
         LocalDate completionDate,

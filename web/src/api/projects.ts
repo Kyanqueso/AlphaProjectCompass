@@ -22,6 +22,7 @@ export interface Project {
   category: Category;
   description: string | null;
   poDate: string | null;
+  contractAmount: number | null;
   workStatus: WorkStatus | null;
   startDate: string | null;
   completionDate: string | null;
@@ -50,6 +51,7 @@ export interface CreateProjectRequest {
   category: Category;
   description?: string | null;
   poDate?: string | null;
+  contractAmount?: number | null;
   workStatus?: WorkStatus | null;
   startDate?: string | null;
   completionDate?: string | null;
@@ -63,6 +65,7 @@ export type ClearableField =
   | 'poId'
   | 'description'
   | 'poDate'
+  | 'contractAmount'
   | 'workStatus'
   | 'startDate'
   | 'completionDate'
@@ -80,6 +83,7 @@ export interface UpdateProjectRequest {
   category?: Category;
   description?: string;
   poDate?: string;
+  contractAmount?: number;
   workStatus?: WorkStatus;
   startDate?: string;
   completionDate?: string;

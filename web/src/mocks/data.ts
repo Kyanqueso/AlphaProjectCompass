@@ -81,6 +81,7 @@ type Spec = {
   category: ProjectRow['category'];
   description: string;
   poDate: string;
+  amount?: number;
   workStatus: ProjectRow['workStatus'];
   tab?: 'cancelled' | 'archived';
   serviceReport?: ProjectRow['serviceReport'];
@@ -103,8 +104,8 @@ const PAID = {
 } as const;
 
 const SPECS: Spec[] = [
-  { code: 148, qtn: 'QTN-2026-0412', po: 'PO-4500918823', category: 'maintenance', description: 'Quarterly preventive maintenance of chillers, Tower A', poDate: '2026-11-03', workStatus: 'ongoing', workUpdate: 'pending', start: -10, lastStatus: -3 },
-  { code: 147, qtn: 'QTN-2026-0409', po: 'WO-26-1187', category: 'installation_project', description: 'Fire detection and alarm system installation, Building B', poDate: '2026-10-28', workStatus: 'completed', serviceReport: 'completed_sent_to_viber', cocCow: 'submitted_online', workUpdate: 'ok_for_billing', statusToClient: 'submitted', start: -30, done: -6, lastStatus: -2 },
+  { code: 148, qtn: 'QTN-2026-0412', po: 'PO-4500918823', category: 'maintenance', description: 'Quarterly preventive maintenance of chillers, Tower A', poDate: '2026-11-03', amount: 480000, workStatus: 'ongoing', workUpdate: 'pending', start: -10, lastStatus: -3 },
+  { code: 147, qtn: 'QTN-2026-0409', po: 'WO-26-1187', category: 'installation_project', description: 'Fire detection and alarm system installation, Building B', poDate: '2026-10-28', amount: 1250000.5, workStatus: 'completed', serviceReport: 'completed_sent_to_viber', cocCow: 'submitted_online', workUpdate: 'ok_for_billing', statusToClient: 'submitted', start: -30, done: -6, lastStatus: -2 },
   { code: 146, qtn: 'QTN-2026-0405', po: 'PO-4500918102', category: 'deliverables', description: 'Spare filters and fan belts delivery', poDate: '2026-10-24', workStatus: 'na', workUpdate: 'cancelled', tab: 'cancelled', lastStatus: -12 },
   { code: 145, qtn: 'QTN-2026-0401', po: 'PO-4500917740', category: 'audit', description: 'Electrical safety audit, main plant', poDate: '2026-10-21', workStatus: 'completed', serviceReport: 'handed_on_site', cocCow: 'handed_on_site', workUpdate: 'ok_for_billing', statusToClient: 'approved', billing: 'invoicing', start: -36, done: -30, lastStatus: -41 },
   { code: 144, qtn: 'QTN-2026-0401', po: 'PO-4500917740', category: 'testing_pqa', description: 'Power quality analysis, Substation 2', poDate: '2026-10-17', workStatus: 'completed', serviceReport: 'completed_sent_to_viber', cocCow: 'submitted_online', workUpdate: 'ok_for_billing', statusToClient: 'approved', start: -28, done: -14, lastStatus: -3 },
@@ -175,6 +176,7 @@ export function createSeed(): MockDb {
         category: spec.category,
         description: spec.description,
         poDate: spec.poDate,
+        contractAmount: spec.amount ?? null,
         workStatus: spec.workStatus,
         startDate: spec.start === undefined ? null : day(spec.start),
         completionDate: spec.done === undefined ? null : day(spec.done),

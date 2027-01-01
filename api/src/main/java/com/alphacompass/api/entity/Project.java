@@ -1,5 +1,6 @@
 package com.alphacompass.api.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -71,6 +72,9 @@ public class Project {
     private String description;
 
     private LocalDate poDate;
+
+    @Column(precision = 15, scale = 2)
+    private BigDecimal contractAmount;          // optional
 
     @Enumerated(EnumType.STRING)
     private WorkStatus workStatus;
